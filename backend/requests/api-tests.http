@@ -1,0 +1,254 @@
+# API Tests para Invoice Generator
+# Instala la extensión "REST Client" en VS Code para usar este archivo
+
+### Variables
+@baseUrl = http://localhost:5000/api
+@contentType = application/json
+
+### 1. REGISTRO DE USUARIO
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "juan@ejemplo.com",
+  "password": "123456",
+  "firstName": "Juan",
+  "lastName": "Pérez",
+  "companyName": "Desarrollo Web JM",
+  "companyAddress": "Av. Córdoba 1234, Córdoba",
+  "companyCuit": "20-12345678-9",
+  "companyPhone": "+54 351 123-4567"
+}
+
+### 2. LOGIN (copia el token para usar en las siguientes requests)
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "juan@ejemplo.com",
+  "password": "123456"
+}
+
+### Guarda aquí el token que obtuviste del login
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoianVhbkBlamVtcGxvLmNvbSIsImlhdCI6MTc1NTMwMzY3OCwiZXhwIjoxNzU1MzkwMDc4fQ.Jr__sVD2j7BjE-sn-mTXXQWfZz-7dgadrSiTGaEJ3I0
+
+### 3. OBTENER PERFIL
+GET {{baseUrl}}/users/profile
+Authorization: Bearer {{token}}
+
+### 4. ACTUALIZAR PERFIL
+PATCH {{baseUrl}}/users/profile
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "companyName": "Desarrollo Web JM - Actualizado"
+}
+
+### 5. CREAR CLIENTE
+POST {{baseUrl}}/clients
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Empresa ABC S.A.",
+  "email": "contacto@empresaabc.com",
+  "phone": "+54 351 555-0123",
+  "address": "Av. Fader 1000, Córdoba Capital",
+  "cuit": "30-98765432-1",
+  "taxCondition": "Responsable Inscripto"
+}
+
+### 6. CREAR OTRO CLIENTE
+POST {{baseUrl}}/clients
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Comercio XYZ",
+  "email": "admin@comercioxyz.com",
+  "phone": "+54 351 555-0456",
+  "address": "Bv. San Juan 789, Córdoba",
+  "cuit": "27-11223344-5",
+  "taxCondition": "Monotributista"
+}
+
+### 7. LISTAR TODOS LOS CLIENTES
+GET {{baseUrl}}/clients
+Authorization: Bearer {{token}}
+
+### 8. OBTENER UN CLIENTE ESPECÍFICO (cambiar :id por el ID real)
+GET {{baseUrl}}/clients/1
+Authorization: Bearer {{token}}
+
+### 9. ACTUALIZAR CLIENTE
+PATCH {{baseUrl}}/clients/1
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "phone": "+54 351 555-9999",
+  "taxCondition": "Responsable Inscripto"
+}
+
+### 10. CREAR FACTURA
+POST {{baseUrl}}/invoices
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "type": "INVOICE",
+  "status": "DRAFT",
+  "issueDate": "2025-01-15",
+  "dueDate": "2025-02-15",
+  "taxRate": 21,
+  "notes": "Factura por servicios de desarrollo web",
+  "clientId": 1,
+  "items": [
+    {
+      "description": "Desarrollo de sitio web corporativo",
+      "quantity": 1,
+      "unitPrice": 150000
+    },
+    {
+      "description": "Hosting y dominio por 1 año",
+      "quantity": 1,
+      "unitPrice": 25000
+    },
+    {
+      "description": "Horas de soporte técnico",
+      "quantity": 10,
+      "unitPrice": 5000
+    }
+  ]
+}
+
+### 11. CREAR PRESUPUESTO
+POST {{baseUrl}}/invoices
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "type": "QUOTE",
+  "issueDate": "2025-01-15",
+  "taxRate": 21,
+  "notes": "Presupuesto para desarrollo de e-commerce",
+  "clientId": 2,
+  "items": [
+    {
+      "description": "Diseño UI/UX",
+      "quantity": 40,
+      "unitPrice": 3500
+    },
+    {
+      "description": "Desarrollo frontend React",
+      "quantity": 80,
+      "unitPrice": 4000
+    },
+    {
+      "description": "Desarrollo backend Node.js",
+      "quantity": 60,
+      "unitPrice": 4500
+    },
+    {
+      "description": "Integración con pasarela de pagos",
+      "quantity": 20,
+      "unitPrice": 5000
+    }
+  ]
+}
+
+### 12. LISTAR TODAS LAS FACTURAS
+GET {{baseUrl}}/invoices
+Authorization: Bearer {{token}}
+
+### 13. OBTENER UNA FACTURA ESPECÍFICA
+GET {{baseUrl}}/invoices/1
+Authorization: Bearer {{token}}
+
+### 14. DASHBOARD - ESTADÍSTICAS
+GET {{baseUrl}}/invoices/dashboard
+Authorization: Bearer {{token}}
+
+### 15. ACTUALIZAR FACTURA
+PATCH {{baseUrl}}/invoices/3
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "status": "SENT",
+  "notes": "Factura enviada al cliente - Actualizada"
+}
+
+### 16. ACTUALIZAR FACTURA CON NUEVOS ITEMS
+PATCH {{baseUrl}}/invoices/2
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "status": "SENT",
+  "items": [
+    {
+      "description": "Desarrollo de sitio web corporativo - Actualizado",
+      "quantity": 1,
+      "unitPrice": 180000
+    },
+    {
+      "description": "Hosting premium por 1 año",
+      "quantity": 1,
+      "unitPrice": 35000
+    },
+    {
+      "description": "Horas de soporte técnico premium",
+      "quantity": 15,
+      "unitPrice": 6000
+    },
+    {
+      "description": "Capacitación del personal",
+      "quantity": 4,
+      "unitPrice": 8000
+    }
+  ]
+}
+
+### 17. ELIMINAR CLIENTE (cuidado, esto eliminará el cliente)
+DELETE {{baseUrl}}/clients/2
+Authorization: Bearer {{token}}
+
+### 18. ELIMINAR FACTURA (cuidado, esto eliminará la factura)
+DELETE {{baseUrl}}/invoices/2
+Authorization: Bearer {{token}}
+
+###
+### PRUEBAS DE ERRORES
+###
+
+### Error 401 - Sin token
+GET {{baseUrl}}/clients
+
+### Error 404 - Cliente no encontrado
+GET {{baseUrl}}/clients/999
+Authorization: Bearer {{token}}
+
+### Error 400 - Datos inválidos
+POST {{baseUrl}}/clients
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "name": "",
+  "email": "email-invalido",
+  "address": ""
+}
+
+### Error 400 - Factura sin items
+POST {{baseUrl}}/invoices
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "type": "INVOICE",
+  "issueDate": "2025-01-15",
+  "clientId": 1,
+  "items": []
+}
